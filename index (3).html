@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>おうち見守りカメラ</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#1b2738;--muted:#9eacc0;--line:#34445a;--accent:#65d6b0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0c1422,#18283b);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f7fb;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 40px}.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.logo{width:46px;height:46px;border-radius:14px;background:#203c4b;display:grid;place-items:center;font-size:24px}.top h1{font-size:20px;margin:0}.top p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.clock{margin:0 0 14px;padding:12px 15px;border-radius:14px;background:#142235;border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.clock-label{font-size:12px;color:var(--muted)}.clock-time{font-size:25px;font-weight:750;letter-spacing:1px;font-variant-numeric:tabular-nums}.clock-date{font-size:12px;color:#c5d1df;margin-top:2px}.panel{background:rgba(27,39,56,.94);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 14px 36px #0003}.status{display:flex;align-items:center;gap:9px;font-weight:650;margin-bottom:12px}.dot{width:10px;height:10px;border-radius:50%;background:#e7b85b;box-shadow:0 0 0 4px #e7b85b22}.dot.live{background:var(--accent);box-shadow:0 0 0 4px #65d6b022}.view{position:relative;background:#080d14;border-radius:15px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}.view video,.view canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;transform:scaleX(-1)}.placeholder{color:#9eacc0;text-align:center;padding:20px}.placeholder .cam{font-size:44px;display:block;margin-bottom:8px}.facebox{position:absolute;border:3px solid #65d6b0;border-radius:14px;box-shadow:0 0 0 9999px #07111b33;pointer-events:none;display:none}.result{margin-top:14px;border-radius:14px;background:#142f2d;border:1px solid #367a68;padding:14px;display:none}.result.show{display:block}.result h2{margin:0 0 5px;font-size:21px;color:#9af0d2}.result p{margin:0;color:#d2e9e2;font-size:14px}.temperature{margin-top:12px;padding:12px;border-radius:12px;background:#0d2525;border:1px solid #367a68}.temperature strong{display:block;font-size:32px;letter-spacing:.3px;color:#9af0d2}.temperature span{font-size:12px;color:#c4ddd5}.sample-note{font-size:11px!important;color:#f4dba8!important;margin-top:8px!important}.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button,select{border:1px solid #52657d;border-radius:12px;padding:12px 14px;background:#26384e;color:#fff;font:inherit}button.primary{background:#176c5a;border-color:#278c75;font-weight:700}button:disabled{opacity:.5}select{flex:1;min-width:190px}.hint{font-size:12px;line-height:1.6;color:var(--muted);margin:13px 2px 0}.notice{margin-top:14px;padding:12px;border:1px solid #6d5a31;background:#302819;border-radius:12px;color:#f4dba8;font-size:12px;line-height:1.6}.small{font-size:12px;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><div class="logo">📷</div><div><h1>おうち見守りカメラ</h1><p>顔を見つけると自動でお知らせします</p></div></header>
+  <section class="clock" aria-live="off"><div><div class="clock-label">現在の日時</div><div class="clock-date" id="date">----</div></div><div class="clock-time" id="time">--:--:--</div></section>
+  <section class="panel">
+    <div class="status"><span id="dot" class="dot"></span><span id="status">カメラは停止中です</span></div>
+    <div class="view" id="view">
+      <video id="video" autoplay playsinline muted hidden></video>
+      <div class="placeholder" id="placeholder"><span class="cam">⌁</span><strong>カメラ待機中</strong><br><span>「カメラを起動」を押してください</span></div>
+      <div class="facebox" id="facebox"></div>
+    </div>
+    <div class="result" id="result"><h2>✓ 顔を検知しました</h2><p>カメラ映像に顔が映っています。</p><div class="temperature"><span>体温表示のサンプル</span><strong>36.5°C</strong><span>表示例：37.5°C など</span></div><p class="sample-note">※これは見本の数値で、実際に測定した体温ではありません。カメラ映像から体温や発熱は判定できません。</p></div>
+    <div class="controls">
+      <button class="primary" id="start">カメラを起動</button>
+      <button id="stop" disabled>停止</button>
+      <select id="cameras" aria-label="カメラ選択"><option value="">カメラを選択</option></select>
+      <button id="switch">カメラ切り替え</button>
+    </div>
+    <p class="hint" id="hint">起動すると顔を自動で探します。顔が見つかると、ここに検知結果が表示されます。</p>
+  </section>
+  <div class="notice">このアプリは顔の位置を検知し、体温のサンプル表示をするデモです。36.5°Cは見本の数値で、実際の体温測定ではありません。発熱・風邪・肌荒れの診断はできません。映像の解析はブラウザ内で行い、映像を保存・送信しません。</div>
+  <p class="small">カメラの使用にはHTTPS接続とブラウザの許可が必要です。初回は解析モデルの読み込みに通信が必要です。</p>
+</main>
+<script type="module">
+import { FilesetResolver, FaceDetector } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/vision_bundle.mjs';
+const $=id=>document.getElementById(id);
+function updateClock(){const now=new Date();$('date').textContent=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).format(now);$('time').textContent=new Intl.DateTimeFormat('ja-JP',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(now);}
+updateClock();setInterval(updateClock,1000);
+const video=$('video'), statusEl=$('status'), dot=$('dot'), placeholder=$('placeholder'), resultBox=$('result'), facebox=$('facebox'), cameraSelect=$('cameras');
+let stream=null, detector=null, running=false, raf=0, lastVideoTime=-1, currentDeviceId='', faceSeen=false;
+function status(text,live=false){statusEl.textContent=text;dot.classList.toggle('live',live)}
+async function loadDetector(){if(detector)return detector;status('顔検知モデルを読み込み中…');const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm');detector=await FaceDetector.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'},runningMode:'VIDEO',minDetectionConfidence:.55});return detector}
+async function listCameras(){try{const devices=await navigator.mediaDevices.enumerateDevices();const cams=devices.filter(d=>d.kind==='videoinput');const selected=cameraSelect.value;cameraSelect.innerHTML='';cams.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||`カメラ ${i+1}`;cameraSelect.appendChild(o)});if(currentDeviceId&&cams.some(c=>c.deviceId===currentDeviceId))cameraSelect.value=currentDeviceId;else if(selected)cameraSelect.value=selected;}catch(e){}}
+async function stopCamera(){running=false;cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}video.srcObject=null;video.hidden=true;placeholder.hidden=false;facebox.style.display='none';resultBox.classList.remove('show');$('stop').disabled=true;$('start').disabled=false;status('カメラは停止中です')}
+async function startCamera(deviceId=''){
+ try{
+  await stopCamera();status('カメラを準備中…');
+  const constraints={audio:false,video:deviceId?{deviceId:{exact:deviceId},width:{ideal:1280},height:{ideal:720}}:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}};
+  stream=await navigator.mediaDevices.getUserMedia(constraints);video.srcObject=stream;await video.play();video.hidden=false;placeholder.hidden=true;currentDeviceId=stream.getVideoTracks()[0].getSettings().deviceId||deviceId;
+  await listCameras();await loadDetector();running=true;$('stop').disabled=false;$('start').disabled=true;status('顔を探しています…',true);$('hint').textContent='カメラに顔を向けてください。顔を検知すると自動で結果を表示します。';lastVideoTime=-1;loop();
+ }catch(e){console.error(e);await stopCamera();let msg='カメラを起動できませんでした。';if(e.name==='NotAllowedError')msg='カメラの使用が許可されていません。ブラウザのサイト設定でカメラを許可してください。';else if(e.name==='NotFoundError')msg='利用できるカメラが見つかりません。';else if(e.name==='NotReadableError')msg='カメラが他のアプリで使用中の可能性があります。';status(msg);$('hint').textContent=msg;}
+}
+function loop(){if(!running)return;if(video.readyState>=2&&video.currentTime!==lastVideoTime){lastVideoTime=video.currentTime;try{const r=detector.detectForVideo(video,performance.now());const found=r.detections&&r.detections.length>0;if(found){const b=r.detections[0].boundingBox;facebox.style.display='block';facebox.style.left=(1-(b.originX+b.width)/video.videoWidth)*100+'%';facebox.style.top=(b.originY/video.videoHeight)*100+'%';facebox.style.width=(b.width/video.videoWidth)*100+'%';facebox.style.height=(b.height/video.videoHeight)*100+'%';if(!faceSeen){faceSeen=true;resultBox.classList.add('show');status('顔を検知しました',true);$('hint').textContent='顔を検知しています。カメラの前から離れると待機状態に戻ります。';}}else{facebox.style.display='none';if(faceSeen){faceSeen=false;resultBox.classList.remove('show');status('顔を探しています…',true);$('hint').textContent='カメラに顔を向けてください。';}}}catch(e){console.error(e);status('顔検知中にエラーが発生しました');}}
+ raf=requestAnimationFrame(loop)}
+$('start').addEventListener('click',()=>startCamera(cameraSelect.value));$('stop').addEventListener('click',stopCamera);$('switch').addEventListener('click',()=>{const id=cameraSelect.value;if(id)startCamera(id);else startCamera('')});
+if(navigator.mediaDevices?.addEventListener)navigator.mediaDevices.addEventListener('devicechange',listCameras);
+if(!window.isSecureContext){status('HTTPSページで開いてください');$('hint').textContent='カメラ機能を使うにはHTTPSで公開されたページが必要です。';$('start').disabled=true;}else if(!navigator.mediaDevices?.getUserMedia){status('このブラウザではカメラ機能を利用できません');$('start').disabled=true;}else{listCameras();}
+window.addEventListener('pagehide',()=>{if(stream)stream.getTracks().forEach(t=>t.stop())});
+</script>
+</body>
+</html>
